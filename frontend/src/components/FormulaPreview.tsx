@@ -11,7 +11,11 @@ export default function FormulaPreview({ latex, className }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!ref.current) return
-    if (!latex.trim()) {
+    // Defensive: some historical lesson content has a formula block saved
+    // without a latex value at all (a one-off seeding bug, since fixed at
+    // the source -- see LessonRenderer's own fallback). Never let a bad/
+    // missing value crash the render with no error boundary above it.
+    if (!latex || !latex.trim()) {
       ref.current.textContent = ''
       return
     }

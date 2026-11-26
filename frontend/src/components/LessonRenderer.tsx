@@ -24,7 +24,13 @@ export default function LessonRenderer({ blocks }: Props) {
           )
         }
         if (block.type === 'formula') {
-          return <FormulaPreview key={i} latex={block.latex} />
+          // Defensive: some historical lesson content has the LaTeX source
+          // saved under 'content' instead of 'latex' (a one-off seeding bug,
+          // being backfilled at the data level -- see fix_formula_blocks.py)
+          // -- fall back to it so those lessons render correctly even before
+          // that backfill reaches every environment.
+          const latex = block.latex ?? (block as unknown as { content?: string }).content ?? ''
+          return <FormulaPreview key={i} latex={latex} />
         }
         if (block.type === 'image') {
           return (
